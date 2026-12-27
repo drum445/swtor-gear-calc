@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWTOR gear calculator</title>
+<script defer src="./swtor/js/swtor.js"></script>
+<style>
+:root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #17191c);
+    --side: light-dark(#f1f2f3, #1f2226);
+    --field: light-dark(#fff, #2a2e33);
+    --ink: light-dark(#17191c, #eceef0);
+    --muted: light-dark(#5d646c, #a2a9b1);
+    --line: light-dark(#d9dcdf, #373c42);
+    --accuracy: #f0c23c;
+    --alacrity: #5cc4a4;
+    --crit: #f08478;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 20px; }
+h2 { font-size: 26px; line-height: 1.2; }
+h3 { font-size: 17px; }
+small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); }
+button { font: inherit; font-weight: 600; min-height: 42px; padding: 0 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+#open-guide { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: calc(100vh - 71px); }
+form { background: var(--side); padding: 24px 28px 32px; display: grid; gap: 16px; align-content: start; }
+label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+select, input[type=number] { font: inherit; font-size: 16px; font-weight: 400; width: 100%; height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); color: inherit; }
+label.check { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+main { padding: 28px clamp(20px, 4vw, 56px) 48px; }
+main > div { max-width: 820px; display: grid; gap: 28px; }
+.title-row > div { flex: 1 1 240px; }
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: 40px; font-variant-numeric: tabular-nums; }
+dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+dd { margin: 0; font-weight: 600; text-align: right; }
+dd span { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.scroll { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: 14px; font-weight: 400; color: var(--muted); padding-block: 6px; }
+#best th[scope=row] { font-size: 18px; white-space: nowrap; }
+#best td { font-size: 22px; line-height: 1.25; }
+#best .total span { font-size: 16px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 10px; }
+.accuracy { background: var(--accuracy); }
+.alacrity { background: var(--alacrity); }
+.crit { background: var(--crit); }
+
+.slots { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+#augment-row { display: contents; }
+.blocks { display: flex; flex-wrap: wrap; gap: 5px; }
+.blocks i { width: 38px; height: 38px; border-radius: 5px; display: grid; place-items: center; font: 600 14px system-ui, sans-serif; color: #17191c; }
+
+dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+.dialog-head { position: sticky; top: 0; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+.dialog-body { padding: 24px; display: grid; gap: 32px; }
+#stats-dialog .dialog-body { gap: 16px; }
+.dialog-body section { display: grid; gap: 8px; }
+.dialog-body td { padding-block: 8px; }
+.dialog-body td:last-child { padding-right: 0; text-align: right; white-space: nowrap; font-weight: 600; }
+.dialog-body ul { margin: 0; padding-left: 20px; }
+.dialog-body li + li { margin-top: 6px; }
+
+@media (max-width: 820px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    header, form { padding-inline: 20px; }
+}
+@media (max-width: 520px) {
+    #best th[scope=row] { font-size: 15px; }
+    #best td { font-size: 17px; }
+    #best .total span { font-size: 14px; }
+    .dot { margin-right: 6px; }
+    th, td { padding-right: 8px; }
+    .slots { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .dialog-body td:last-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>SWTOR gear calculator</h1>
+        <small>Update 8.0, level 85, all gear and implants at 380</small>
+    </div>
+    <button type="button" id="open-guide">Currencies</button>
+</header>
+
+<div class="layout">
+    <form id="settings">
+        <label>Accuracy target
+            <!-- values are the % needed from rating, on top of the 100% base -->
+            <select id="accuracy">
+                <option value="9" selected>110% (PvE damage)</option>
+                <option value="4">105% (PvP damage)</option>
+                <option value="0">None (healer)</option>
+            </select>
+        </label>
+        <label>Global cooldown target
+            <select id="gcd">
+                <option value="1.5">1.5 seconds (no alacrity)</option>
+                <option value="1.4" selected>1.4 seconds</option>
+                <option value="1.3">1.3 seconds</option>
+            </select>
+        </label>
+        <label>Alacrity from your class
+            <select id="passive">
+                <option value="0" selected>None (most classes)</option>
+                <option value="3">3% (Arsenal, Gunnery, Carnage, Combat)</option>
+                <option value="5">5% (Lightning, Telekinetics)</option>
+                <option value="9">9% (Arsenal, Gunnery at 6 Supercharge)</option>
+            </select>
+        </label>
+        <label>Alacrity buffer
+            <input type="number" id="buffer" min="0" step="1" inputmode="numeric" placeholder="0">
+            <small>Optional extra rating to cover lag. 20 rating is about 0.05%.</small>
+        </label>
+        <div class="pair">
+            <label>Implant 1
+                <select id="implant1">
+                    <option value="alacrity" selected>Alacrity</option>
+                    <option value="crit">Critical</option>
+                </select>
+            </label>
+            <label>Implant 2
+                <select id="implant2">
+                    <option value="alacrity">Alacrity</option>
+                    <option value="crit" selected>Critical</option>
+                </select>
+            </label>
+        </div>
+        <label>Augments
+            <select id="augment">
+                <option value="0">No augments</option>
+                <optgroup label="Standard">
+                    <option value="162">318 gold (+162)</option>
+                    <option value="147">310 purple (+147)</option>
+                    <option value="133" selected>302 blue, from vendor (+133)</option>
+                    <option value="130">300 gold (+130)</option>
+                    <option value="123">296 blue (+123)</option>
+                    <option value="108">286 purple (+108)</option>
+                </optgroup>
+                <optgroup label="PvP">
+                    <option value="95">Combative, 276 to 286 (+95)</option>
+                </optgroup>
+            </select>
+        </label>
+        <label>Crit augments to use
+            <input type="number" id="crit-aug-count" min="0" max="14" step="1" inputmode="numeric" placeholder="Best">
+            <small>Out of 14. Leave blank to use whatever gives the most crit.</small>
+        </label>
+        <label>Stim
+            <select id="stim">
+                <optgroup label="Accuracy and crit">
+                    <option value="orange" selected>Proficient, orange (264 / 109)</option>
+                    <option value="purple">Proficient, purple (264 / 109)</option>
+                    <option value="blue">Proficient, blue (251 / 104)</option>
+                    <option value="green">Proficient, green (240 / 99)</option>
+                </optgroup>
+                <optgroup label="Mastery and power">
+                    <option value="versatile">Versatile, orange or purple</option>
+                </optgroup>
+                <option value="none">No stim</option>
+            </select>
+        </label>
+        <label class="check"><input type="checkbox" id="crystals" checked> Two +41 critical crystals</label>
+        <button type="button" id="reset-all">Reset</button>
+    </form>
+
+    <main>
+        <div id="found">
+            <section>
+                <div class="title-row">
+                    <div>
+                        <h2>Best setup</h2>
+                        <p class="muted" id="summary"></p>
+                    </div>
+                    <button type="button" id="open-stats">All stats</button>
+                </div>
+                <div class="scroll">
+                    <table>
+                        <thead><tr><th>Stat</th><th>Gear</th><th>Implants</th><th>Augments</th><th>Total</th></tr></thead>
+                        <tbody id="best"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="slots" aria-hidden="true">
+                <span>Gear</span><div class="blocks" id="gear-blocks"></div>
+                <span>Implants</span><div class="blocks" id="implant-blocks"></div>
+                <div id="augment-row"><span>Augments</span><div class="blocks" id="augment-blocks"></div></div>
+            </section>
+
+            <p class="muted">Every 380 piece gives the same 918 rating, so it doesn't matter which slot holds which stat. Gear means weapons, head, chest, gloves, legs, boots and earpiece. Belt, bracers and relics only count for augments. Swapping a stat costs 20,000 credits, 50 Tech Fragments and 250 Force Imbued Fragments per piece.</p>
+
+            <section id="others-section">
+                <h3>Next best</h3>
+                <p class="muted">Useful if one of these needs fewer swaps from what you own. Pieces include implants.</p>
+                <div class="scroll">
+                    <table>
+                        <thead><tr><th>Accuracy</th><th>Alacrity</th><th>Critical</th><th>Crit rating</th></tr></thead>
+                        <tbody id="others"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <p class="muted">Accuracy and crit multiplier include the 1% companion bonuses, which your whole legacy shares once unlocked.</p>
+        </div>
+        <div id="empty" hidden>
+            <section>
+                <h2>No setup reaches both targets</h2>
+                <p>Lower the alacrity buffer, choose a slower global cooldown or use stronger augments.</p>
+            </section>
+        </div>
+    </main>
+</div>
+
+<dialog id="stats-dialog" aria-labelledby="stats-title">
+    <div class="dialog-head">
+        <h2 id="stats-title">All stats</h2>
+        <button type="button" data-close>Close</button>
+    </div>
+    <div class="dialog-body">
+        <dl id="stats"></dl>
+        <label class="check"><input type="checkbox" id="datacrons" form="settings"> Include all datacrons (+224 mastery, +80 endurance)</label>
+        <p class="muted">Includes all class buffs and companion bonuses, but no temporary effects like relic procs. Your character sheet will be lower if you're missing any. Mastery, endurance, power and health don't change with the split, only with your augments and stim.</p>
+    </div>
+</dialog>
+
+<dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-head">
+        <h2 id="guide-title">Currencies</h2>
+        <button type="button" data-close>Close</button>
+    </div>
+    <div class="dialog-body">
+        <section>
+            <h3>Tech Fragments</h3>
+            <p>Mostly for implants: 36,500 to take one from 340 to 380. Gear uses small amounts. You can hold 11,000.</p>
+            <table><tbody>
+                <tr><td>Warzone weekly (12 matches) or arena weekly (16)</td><td>5,000 each</td></tr>
+                <tr><td>Starfighter weekly (4 matches)</td><td>2,500</td></tr>
+                <tr><td>Warzone or arena daily</td><td>900</td></tr>
+                <tr><td>Personal Conquest, each character each week</td><td>1,000</td></tr>
+                <tr><td>Guild Conquest, depending on yield</td><td>600 to 1,000</td></tr>
+                <tr><td>Master flashpoint weekly</td><td>600</td></tr>
+                <tr><td>Operation bosses</td><td>150 to 550 each</td></tr>
+                <tr><td>Heroic and daily area weeklies</td><td>300 each</td></tr>
+            </tbody></table>
+        </section>
+        <section>
+            <h3>Force Imbued Fragments</h3>
+            <p>For buying gear, every gear upgrade and every stat swap. About 1,400 takes one piece from 352 to 380. You can hold 10,000.</p>
+            <table><tbody>
+                <tr><td>Personal Conquest, each level 85 character each week</td><td>1,000</td></tr>
+                <tr><td>Searching for Allies weekly (3 group finder runs)</td><td>250</td></tr>
+                <tr><td>World boss weeklies on Ruhnuk and Ord Mantell</td><td>150 each</td></tr>
+                <tr><td>Heroic weeklies, plus a little per mission</td><td>125 to 150</td></tr>
+                <tr><td>Random master flashpoint daily</td><td>75 to 150</td></tr>
+            </tbody></table>
+        </section>
+        <section>
+            <h3>Force Harnessing Shards</h3>
+            <p>The bottleneck. Each piece needs 250 at 360 and 500 at 370, or 9,000 for all 12. Shared across your legacy. You can earn 2,800 a week and hold 2,000.</p>
+            <table><tbody>
+                <tr><td>Master uprising weekly (2 short runs, repeatable)</td><td>175</td></tr>
+                <tr><td>Master operation weekly</td><td>175</td></tr>
+                <tr><td>Master flashpoint weekly</td><td>125</td></tr>
+                <tr><td>Heroic weeklies on Ossus, Kessan's Landing and Ruhnuk</td><td>40 to 65 each</td></tr>
+                <tr><td>Veteran operation, warzone, arena or Starfighter weekly</td><td>60 each</td></tr>
+                <tr><td>Both Voss heroic weeklies, done together</td><td>40 or more</td></tr>
+                <tr><td>Any other planet's heroic weekly</td><td>20</td></tr>
+            </tbody></table>
+        </section>
+        <section>
+            <h3>Spending it well</h3>
+            <ul>
+                <li>Gear one character first. Reaching an average of 360, 370 and 380 lets all your characters buy gear at that rating.</li>
+                <li>Upgrade implants early. They need no shards and raise your average.</li>
+                <li>Take a few pieces to 380 before the rest. Once your average unlocks 370 gear, buying it skips the 250 shard step.</li>
+                <li>Take augments out before upgrading, because augmented items cost more credits.</li>
+                <li>Don't worry about stats until 380, when you can swap them.</li>
+            </ul>
+        </section>
+        <small>Checked 27 December 2026. Guides disagree on some rewards, so those are shown as ranges.</small>
+    </div>
+</dialog>
+</body>
+</html>
