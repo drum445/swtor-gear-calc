@@ -233,3 +233,9 @@ function start() {
         dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
     }
 }
+
+// if (typeof window !== "undefined") {
+//     window.addEventListener("load", () => {
+//         fetch("https://izrite.com/loggames?body=swtor_8.0_calc").catch(() => {});
+//     });
+// }
