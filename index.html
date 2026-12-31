@@ -26,6 +26,7 @@ h2 { font-size: 26px; line-height: 1.2; }
 h3 { font-size: 17px; }
 small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
 .muted { color: var(--muted); }
+a { color: inherit; }
 [hidden] { display: none !important; }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); }
@@ -66,6 +67,8 @@ thead th { font-size: 14px; font-weight: 400; color: var(--muted); padding-block
 #augment-row { display: contents; }
 .blocks { display: flex; flex-wrap: wrap; gap: 5px; }
 .blocks i { width: 38px; height: 38px; border-radius: 5px; display: grid; place-items: center; font: 600 14px system-ui, sans-serif; color: #17191c; }
+
+footer { padding: 14px 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
 
 dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
@@ -231,6 +234,8 @@ dialog::backdrop { background: rgb(0 0 0 / .55); }
     </main>
 </div>
 
+<footer>My characters: Zuldrum and Paxford on Darth Malgus</footer>
+
 <dialog id="stats-dialog" aria-labelledby="stats-title">
     <div class="dialog-head">
         <h2 id="stats-title">All stats</h2>
@@ -256,11 +261,19 @@ dialog::backdrop { background: rgb(0 0 0 / .55); }
                 <tr><td>Warzone weekly (12 matches) or arena weekly (16)</td><td>5,000 each</td></tr>
                 <tr><td>Starfighter weekly (4 matches)</td><td>2,500</td></tr>
                 <tr><td>Warzone or arena daily</td><td>900</td></tr>
+                <tr><td>Starfighter daily (2 matches)</td><td>750</td></tr>
                 <tr><td>Personal Conquest, each character each week</td><td>1,000</td></tr>
                 <tr><td>Guild Conquest, depending on yield</td><td>600 to 1,000</td></tr>
                 <tr><td>Master flashpoint weekly</td><td>600</td></tr>
+                <tr><td>Searching for Allies weekly (3 group finder runs)</td><td>600</td></tr>
+                <tr><td>Master uprising weekly (veteran 320, story 160)</td><td>400</td></tr>
+                <tr><td>Children of Nul or single-boss operation weekly</td><td>350 each</td></tr>
+                <tr><td>Random story operation daily</td><td>350</td></tr>
                 <tr><td>Operation bosses</td><td>150 to 550 each</td></tr>
                 <tr><td>Heroic and daily area weeklies</td><td>300 each</td></tr>
+                <tr><td>Dynamic Encounter or world boss weekly</td><td>300 each</td></tr>
+                <tr><td>Veteran flashpoint weekly (3 runs)</td><td>200</td></tr>
+                <tr><td>Random veteran flashpoint daily</td><td>200</td></tr>
             </tbody></table>
         </section>
         <section>
@@ -269,9 +282,11 @@ dialog::backdrop { background: rgb(0 0 0 / .55); }
             <table><tbody>
                 <tr><td>Personal Conquest, each level 85 character each week</td><td>1,000</td></tr>
                 <tr><td>Searching for Allies weekly (3 group finder runs)</td><td>250</td></tr>
+                <tr><td>Random master or veteran priority flashpoint daily</td><td>150 each</td></tr>
+                <tr><td>Daily area weeklies</td><td>150</td></tr>
                 <tr><td>World boss weeklies on Ruhnuk and Ord Mantell</td><td>150 each</td></tr>
                 <tr><td>Heroic weeklies, plus a little per mission</td><td>125 to 150</td></tr>
-                <tr><td>Random master flashpoint daily</td><td>75 to 150</td></tr>
+                <tr><td>Random veteran flashpoint daily</td><td>75</td></tr>
             </tbody></table>
         </section>
         <section>
@@ -281,10 +296,17 @@ dialog::backdrop { background: rgb(0 0 0 / .55); }
                 <tr><td>Master uprising weekly (2 short runs, repeatable)</td><td>175</td></tr>
                 <tr><td>Master operation weekly</td><td>175</td></tr>
                 <tr><td>Master flashpoint weekly</td><td>125</td></tr>
-                <tr><td>Heroic weeklies on Ossus, Kessan's Landing and Ruhnuk</td><td>40 to 65 each</td></tr>
+                <tr><td>Heroic weeklies on Ossus and Kessan's Landing (Ruhnuk 45)</td><td>65 each</td></tr>
                 <tr><td>Veteran operation, warzone, arena or Starfighter weekly</td><td>60 each</td></tr>
-                <tr><td>Both Voss heroic weeklies, done together</td><td>40 or more</td></tr>
-                <tr><td>Any other planet's heroic weekly</td><td>20</td></tr>
+                <tr><td>Dynamic Encounter weekly (20 encounters)</td><td>60</td></tr>
+                <tr><td>Veteran flashpoint weekly (3 runs)</td><td>45</td></tr>
+                <tr><td>Both Voss heroic weeklies, done together</td><td>40</td></tr>
+                <tr><td>Veteran uprising weekly (story 25)</td><td>35</td></tr>
+                <tr><td>Story or single-boss operation weekly</td><td>30 each</td></tr>
+                <tr><td>Searching for Allies weekly (3 group finder runs)</td><td>25</td></tr>
+                <tr><td>Priority Targets world boss weekly</td><td>25</td></tr>
+                <tr><td>World boss weeklies on Ruhnuk and Ord Mantell</td><td>20 each</td></tr>
+                <tr><td>Any other planet's heroic weekly, or a daily area weekly</td><td>20 each</td></tr>
             </tbody></table>
         </section>
         <section>
@@ -297,7 +319,7 @@ dialog::backdrop { background: rgb(0 0 0 / .55); }
                 <li>Don't worry about stats until 380, when you can swap them.</li>
             </ul>
         </section>
-        <small>Checked 27 December 2026. Guides disagree on some rewards, so those are shown as ranges.</small>
+        <small>Most numbers are from <a href="https://guides.swtorbit.com/gearing/8-0/currencies" target="_blank" rel="noopener">SWTORBIT</a>, checked 31 December 2026.</small>
     </div>
 </dialog>
 </body>
